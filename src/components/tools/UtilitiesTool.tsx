@@ -204,7 +204,7 @@ export function UtilitiesTool({ lang }: UtilitiesToolProps) {
               type="button"
               onClick={handleDownloadQr}
               disabled={!qrDataUrl}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-violet-700 hover:bg-violet-800 disabled:opacity-50 text-white transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" aria-hidden="true" />
               {lang === 'fr' ? 'Télécharger PNG' : 'Download PNG'}
@@ -262,7 +262,7 @@ export function UtilitiesTool({ lang }: UtilitiesToolProps) {
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                       <div
-                        className={`h-full transition-all ${over ? 'bg-red-600' : 'bg-blue-700 dark:bg-blue-500'}`}
+                        className={`h-full transition-all ${over ? 'bg-red-600' : 'bg-violet-700 dark:bg-violet-500'}`}
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -286,7 +286,7 @@ export function UtilitiesTool({ lang }: UtilitiesToolProps) {
                   setRatioH(preset.h);
                   setTargetWidth(preset.baseWidth);
                 }}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-blue-600 cursor-pointer"
+                className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-violet-600 cursor-pointer"
               >
                 {preset.label}
               </button>

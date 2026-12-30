@@ -215,7 +215,7 @@ export function LegalPages({ page, lang }: LegalPagesProps) {
 
         <button
           type="submit"
-          className="px-5 py-2.5 text-sm font-medium rounded-lg bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white transition-colors cursor-pointer"
+          className="px-5 py-2.5 text-sm font-medium rounded-lg bg-violet-700 hover:bg-violet-800 dark:bg-violet-600 dark:hover:bg-violet-500 text-white transition-colors cursor-pointer"
         >
           {lang === 'fr' ? 'Envoyer le message' : 'Send message'}
         </button>

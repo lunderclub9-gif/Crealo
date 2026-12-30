@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Database, Download, Plus, Trash2 } from 'lucide-react';
+import { CopyPlus, Database, Download, Plus, Search, Trash2 } from 'lucide-react';
 import type { ContentPlanItem, ContentStatus, Lang, Platform } from '../../types';
 import { PLATFORM_LABELS } from '../../lib/constants';
 import {
@@ -17,7 +17,7 @@ interface ContentPlannerToolProps {
 const STATUS_LABELS: Record<ContentStatus, { en: string; fr: string; tone: string }> = {
   idea: { en: 'Idea', fr: 'Idée', tone: 'text-slate-600 dark:text-slate-300' },
   draft: { en: 'Draft', fr: 'Brouillon', tone: 'text-amber-700 dark:text-amber-400' },
-  scheduled: { en: 'Scheduled', fr: 'Planifié', tone: 'text-blue-700 dark:text-blue-400' },
+  scheduled: { en: 'Scheduled', fr: 'Planifié', tone: 'text-violet-700 dark:text-violet-400' },
   published: { en: 'Published', fr: 'Publié', tone: 'text-emerald-700 dark:text-emerald-400' },
 };
 
@@ -25,6 +25,8 @@ export function ContentPlannerTool({ lang }: ContentPlannerToolProps) {
   const [items, setItems] = useState<ContentPlanItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState<ContentStatus | 'all'>('all');
+  const [filterPlatform, setFilterPlatform] = useState<Platform | 'all'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const [title, setTitle] = useState('');
   const [platform, setPlatform] = useState<Platform>('youtube');
@@ -41,9 +43,21 @@ export function ContentPlannerTool({ lang }: ContentPlannerToolProps) {
   }, []);
 
   const filteredItems = useMemo(() => {
-    if (filterStatus === 'all') return items;
-    return items.filter((item) => item.status === filterStatus);
-  }, [items, filterStatus]);
+    const q = searchQuery.trim().toLowerCase();
+    return items.filter((item) => {
+      if (filterStatus !== 'all' && item.status !== filterStatus) return false;
+      if (filterPlatform !== 'all' && item.platform !== filterPlatform) return false;
+      if (
+        q &&
+        !item.title.toLowerCase().includes(q) &&
+        !item.notes.toLowerCase().includes(q) &&
+        !item.format.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [items, filterStatus, filterPlatform, searchQuery]);
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,6 +85,20 @@ export function ContentPlannerTool({ lang }: ContentPlannerToolProps) {
   const handleDelete = async (id: string) => {
     setItems((prev) => prev.filter((i) => i.id !== id));
     await deleteContentPlan(id);
+  };
+
+  const handleDuplicate = async (item: ContentPlanItem) => {
+    const created = await createContentPlan({
+      title: `${item.title} ${lang === 'fr' ? '(copie)' : '(copy)'}`.slice(0, 200),
+      platform: item.platform,
+      format: item.format,
+      status: 'idea',
+      scheduled_date: new Date().toISOString().slice(0, 10),
+      notes: item.notes,
+    });
+    setItems((prev) =>
+      [...prev, created].sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date))
+    );
   };
 
   const handleExportCsv = () => {
@@ -183,7 +211,7 @@ export function ContentPlannerTool({ lang }: ContentPlannerToolProps) {
           />
           <button
             type="submit"
-            className="md:col-span-2 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white transition-colors cursor-pointer"
+            className="md:col-span-2 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-violet-700 hover:bg-violet-800 dark:bg-violet-600 dark:hover:bg-violet-500 text-white transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             {lang === 'fr' ? 'Ajouter' : 'Add'}
@@ -191,22 +219,52 @@ export function ContentPlannerTool({ lang }: ContentPlannerToolProps) {
         </div>
       </form>
 
-      {/* Filter Bar */}
-      <div className="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-slate-800 rounded-lg w-fit max-w-full overflow-x-auto">
-        {(['all', 'idea', 'draft', 'scheduled', 'published'] as const).map((s) => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => setFilterStatus(s)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap cursor-pointer transition-colors ${
-              filterStatus === s
-                ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
-                : 'text-slate-600 dark:text-slate-300'
-            }`}
-          >
-            {s === 'all' ? (lang === 'fr' ? 'Tous' : 'All') : STATUS_LABELS[s][lang]}
-          </button>
-        ))}
+      {/* Filters: status, platform, search */}
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+        <div className="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-slate-800 rounded-lg w-fit max-w-full overflow-x-auto">
+          {(['all', 'idea', 'draft', 'scheduled', 'published'] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setFilterStatus(s)}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap cursor-pointer transition-colors ${
+                filterStatus === s
+                  ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              {s === 'all' ? (lang === 'fr' ? 'Tous' : 'All') : STATUS_LABELS[s][lang]}
+            </button>
+          ))}
+        </div>
+
+        <select
+          value={filterPlatform}
+          onChange={(e) => setFilterPlatform(e.target.value as Platform | 'all')}
+          aria-label={lang === 'fr' ? 'Filtrer par plateforme' : 'Filter by platform'}
+          className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 cursor-pointer"
+        >
+          <option value="all">{lang === 'fr' ? 'Toutes plateformes' : 'All platforms'}</option>
+          {(Object.keys(PLATFORM_LABELS) as Platform[]).map((p) => (
+            <option key={p} value={p}>
+              {PLATFORM_LABELS[p]}
+            </option>
+          ))}
+        </select>
+
+        <div className="relative flex-1 min-w-[180px]">
+          <Search
+            className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={lang === 'fr' ? 'Rechercher un contenu...' : 'Search content...'}
+            className="surface-input w-full pl-9 pr-3 py-1.5 text-xs"
+          />
+        </div>
       </div>
 
       {/* Data Table */}
@@ -263,6 +321,15 @@ export function ContentPlannerTool({ lang }: ContentPlannerToolProps) {
                     </select>
                   </td>
                   <td className="py-3 px-4 text-right whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => handleDuplicate(item)}
+                      aria-label={lang === 'fr' ? 'Dupliquer' : 'Duplicate'}
+                      title={lang === 'fr' ? 'Dupliquer' : 'Duplicate'}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-violet-700 dark:hover:text-violet-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    >
+                      <CopyPlus className="w-4 h-4" aria-hidden="true" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(item.id)}

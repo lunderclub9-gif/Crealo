@@ -283,7 +283,7 @@ export function BioStudioTool({ lang }: BioStudioToolProps) {
             <button
               type="button"
               onClick={handleDownloadHtml}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-violet-700 hover:bg-violet-800 dark:bg-violet-600 dark:hover:bg-violet-500 text-white transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" aria-hidden="true" />
               {lang === 'fr' ? 'Télécharger page HTML' : 'Download HTML page'}

@@ -127,7 +127,7 @@ export function CalculatorsTool({ lang }: CalculatorsToolProps) {
                 <label htmlFor="yt-views" className="font-medium text-slate-800 dark:text-slate-200">
                   {lang === 'fr' ? 'Vues mensuelles estimées' : 'Estimated monthly views'}
                 </label>
-                <span className="font-mono text-sm font-medium text-blue-700 dark:text-blue-400 tabular-nums">
+                <span className="font-mono text-sm font-medium text-violet-700 dark:text-violet-400 tabular-nums">
                   {monthlyViews.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US')}
                 </span>
               </div>
@@ -139,7 +139,7 @@ export function CalculatorsTool({ lang }: CalculatorsToolProps) {
                 step={5000}
                 value={monthlyViews}
                 onChange={(e) => setMonthlyViews(Number(e.target.value))}
-                className="w-full accent-blue-700"
+                className="w-full accent-violet-700"
               />
             </div>
 
@@ -186,7 +186,7 @@ export function CalculatorsTool({ lang }: CalculatorsToolProps) {
                 onClick={() => setFormat('long')}
                 className={`px-4 py-2 text-xs font-medium rounded-lg border cursor-pointer transition-colors ${
                   format === 'long'
-                    ? 'border-blue-700 bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300'
+                    ? 'border-violet-700 bg-violet-50 dark:bg-violet-950/50 text-violet-800 dark:text-violet-300'
                     : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                 }`}
               >
@@ -197,7 +197,7 @@ export function CalculatorsTool({ lang }: CalculatorsToolProps) {
                 onClick={() => setFormat('shorts')}
                 className={`px-4 py-2 text-xs font-medium rounded-lg border cursor-pointer transition-colors ${
                   format === 'shorts'
-                    ? 'border-blue-700 bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300'
+                    ? 'border-violet-700 bg-violet-50 dark:bg-violet-950/50 text-violet-800 dark:text-violet-300'
                     : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                 }`}
               >
@@ -229,7 +229,7 @@ export function CalculatorsTool({ lang }: CalculatorsToolProps) {
                 <span className="text-slate-600 dark:text-slate-400">
                   {lang === 'fr' ? 'Projection annuelle médiane' : 'Projected annual midpoint'}
                 </span>
-                <span className="font-mono font-medium tabular-nums text-blue-700 dark:text-blue-400">
+                <span className="font-mono font-medium tabular-nums text-violet-700 dark:text-violet-400">
                   {formatMoney(estYearlyMid)}
                 </span>
               </div>
@@ -277,7 +277,7 @@ export function CalculatorsTool({ lang }: CalculatorsToolProps) {
             <p className="text-4xl font-semibold font-display tabular-nums text-slate-900 dark:text-slate-100">
               {er.toFixed(2)}%
             </p>
-            <p className="text-sm font-medium text-blue-700 dark:text-blue-400">{erBenchmark}</p>
+            <p className="text-sm font-medium text-violet-700 dark:text-violet-400">{erBenchmark}</p>
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1 tabular-nums">
               <p>
                 {lang === 'fr' ? 'Total interactions' : 'Total interactions'}: {totalInteractions.toLocaleString()}
@@ -342,7 +342,7 @@ export function CalculatorsTool({ lang }: CalculatorsToolProps) {
                   type="checkbox"
                   checked={usageRights}
                   onChange={(e) => setUsageRights(e.target.checked)}
-                  className="rounded accent-blue-700 w-4 h-4"
+                  className="rounded accent-violet-700 w-4 h-4"
                 />
                 {lang === 'fr'
                   ? 'Droits d’utilisation publicitaire payants (+35 %)'
@@ -353,7 +353,7 @@ export function CalculatorsTool({ lang }: CalculatorsToolProps) {
                   type="checkbox"
                   checked={exclusivity}
                   onChange={(e) => setExclusivity(e.target.checked)}
-                  className="rounded accent-blue-700 w-4 h-4"
+                  className="rounded accent-violet-700 w-4 h-4"
                 />
                 {lang === 'fr' ? 'Exclusivité sectorielle 30 jours (+25 %)' : '30-day category exclusivity (+25%)'}
               </label>

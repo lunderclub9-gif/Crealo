@@ -268,7 +268,7 @@ export function HookCaptionTool({ lang }: HookCaptionToolProps) {
                   onClick={() => setTone(item)}
                   className={`px-3 py-2 text-xs font-medium rounded-lg border text-left transition-colors cursor-pointer ${
                     tone === item
-                      ? 'border-blue-700 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300'
+                      ? 'border-violet-700 dark:border-violet-500 bg-violet-50 dark:bg-violet-950/50 text-violet-800 dark:text-violet-300'
                       : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
@@ -299,7 +299,7 @@ export function HookCaptionTool({ lang }: HookCaptionToolProps) {
           <button
             type="button"
             onClick={() => setVariantOffset((n) => n + 1)}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg bg-violet-700 hover:bg-violet-800 dark:bg-violet-600 dark:hover:bg-violet-500 text-white transition-colors cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
             {lang === 'fr' ? 'Varier l’ordre des accroches' : 'Shuffle hook order'}
@@ -328,8 +328,8 @@ export function HookCaptionTool({ lang }: HookCaptionToolProps) {
                       onClick={() => setSelectedHookIndex(idx)}
                       className={`text-left text-sm leading-relaxed flex-1 cursor-pointer ${
                         isSelected
-                          ? 'text-blue-800 dark:text-blue-300 font-medium'
-                          : 'text-slate-800 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-400'
+                          ? 'text-violet-800 dark:text-violet-300 font-medium'
+                          : 'text-slate-800 dark:text-slate-200 hover:text-violet-700 dark:hover:text-violet-400'
                       }`}
                     >
                       <span className="font-mono text-xs text-slate-400 mr-2 tabular-nums">

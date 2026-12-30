@@ -218,7 +218,7 @@ export function HashtagTool({ lang }: HashtagToolProps) {
                   key={key}
                   type="button"
                   onClick={() => handleAppendPack(pack.tags)}
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 hover:border-blue-600 hover:text-blue-700 dark:hover:text-blue-400 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 hover:border-violet-600 hover:text-violet-700 dark:hover:text-violet-400 transition-colors cursor-pointer"
                 >
                   + {lang === 'fr' ? pack.labelFr : pack.labelEn}
                 </button>
@@ -261,7 +261,7 @@ export function HashtagTool({ lang }: HashtagToolProps) {
             <button
               type="button"
               onClick={handleSavePack}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-violet-700 hover:bg-violet-800 dark:bg-violet-600 dark:hover:bg-violet-500 text-white transition-colors whitespace-nowrap cursor-pointer"
             >
               <Bookmark className="w-4 h-4" aria-hidden="true" />
               {lang === 'fr' ? 'Sauver' : 'Save'}

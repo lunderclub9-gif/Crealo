@@ -58,4 +58,14 @@ export interface BioProfileData {
   links: BioLinkItem[];
 }
 
+export interface ContentIdea {
+  id: string;
+  owner_id: string;
+  title: string;
+  category: string;
+  platform: Platform;
+  notes: string;
+  created_at: string;
+}
+
 export type AdPlacement = 'top' | 'infeed' | 'sidebar' | 'bottom';

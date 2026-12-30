@@ -106,7 +106,7 @@ export function DeployMonetizeGuide({
           onClick={() => onToggleAdPreviews(!showAdPreviews)}
           className={`px-4 py-2 text-xs font-medium rounded-lg border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
             showAdPreviews
-              ? 'bg-blue-700 border-blue-700 text-white'
+              ? 'bg-violet-700 border-violet-700 text-white'
               : 'bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200'
           }`}
         >
@@ -357,7 +357,7 @@ export function DeployMonetizeGuide({
                     step={10000}
                     value={monthlyPageviews}
                     onChange={(e) => setMonthlyPageviews(Number(e.target.value))}
-                    className="w-full accent-blue-700"
+                    className="w-full accent-violet-700"
                   />
                 </div>
 
@@ -377,7 +377,7 @@ export function DeployMonetizeGuide({
                     step={5}
                     value={enSharePct}
                     onChange={(e) => setEnSharePct(Number(e.target.value))}
-                    className="w-full accent-blue-700"
+                    className="w-full accent-violet-700"
                   />
                 </div>
               </div>
@@ -387,7 +387,7 @@ export function DeployMonetizeGuide({
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     {lang === 'fr' ? 'Estimation mensuelle brute' : 'Estimated monthly ad revenue'}
                   </p>
-                  <p className="text-3xl font-semibold font-display tabular-nums text-blue-700 dark:text-blue-400">
+                  <p className="text-3xl font-semibold font-display tabular-nums text-violet-700 dark:text-violet-400">
                     {lang === 'fr'
                       ? `${Math.round(estSiteMonthly).toLocaleString('fr-FR')} €`
                       : `$${Math.round(estSiteMonthly).toLocaleString('en-US')}`}

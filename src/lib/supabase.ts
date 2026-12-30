@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { ContentPlanItem, Lang, SavedSnippet } from '../types';
+import type { ContentIdea, ContentPlanItem, Lang, SavedSnippet } from '../types';
 
 const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '';
 const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() || '';
@@ -17,6 +17,7 @@ const OWNER_KEY = 'crealo_workspace_owner_id';
 const PLANS_KEY = 'crealo_content_plans_v1';
 const SNIPPETS_KEY = 'crealo_saved_snippets_v1';
 const MESSAGES_KEY = 'crealo_contact_messages_v1';
+const IDEAS_KEY = 'crealo_content_ideas_v1';
 
 export function getWorkspaceOwnerId(): string {
   try {
@@ -209,6 +210,57 @@ export async function deleteSnippet(id: string): Promise<void> {
     SNIPPETS_KEY,
     current.filter((item) => item.id !== id)
   );
+}
+
+export async function listContentIdeas(): Promise<ContentIdea[]> {
+  const ownerId = getWorkspaceOwnerId();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('content_ideas')
+      .select('*')
+      .eq('owner_id', ownerId)
+      .order('created_at', { ascending: false });
+    if (!error && Array.isArray(data)) {
+      return data as ContentIdea[];
+    }
+  }
+  return readLocal<ContentIdea[]>(IDEAS_KEY, []);
+}
+
+export async function createContentIdea(
+  input: Omit<ContentIdea, 'id' | 'owner_id' | 'created_at'>
+): Promise<ContentIdea> {
+  const ownerId = getWorkspaceOwnerId();
+  const localItem: ContentIdea = {
+    ...input,
+    id: crypto.randomUUID(),
+    owner_id: ownerId,
+    created_at: new Date().toISOString(),
+  };
+
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('content_ideas')
+      .insert([{ ...input, owner_id: ownerId }])
+      .select()
+      .single();
+    if (!error && data) {
+      return data as ContentIdea;
+    }
+  }
+
+  const current = readLocal<ContentIdea[]>(IDEAS_KEY, []);
+  writeLocal(IDEAS_KEY, [localItem, ...current]);
+  return localItem;
+}
+
+export async function deleteContentIdea(id: string): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase.from('content_ideas').delete().eq('id', id);
+    if (!error) return;
+  }
+  const current = readLocal<ContentIdea[]>(IDEAS_KEY, []);
+  writeLocal(IDEAS_KEY, current.filter((item) => item.id !== id));
 }
 
 export async function submitContactMessage(payload: {

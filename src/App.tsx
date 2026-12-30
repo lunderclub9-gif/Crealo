@@ -77,6 +77,20 @@ function getInitialTheme(): 'light' | 'dark' {
   return 'light';
 }
 
+export function recordToolUsage(id: RouteId): void {
+  if (id === 'overview' || id === 'deploy' || id === 'privacy' || id === 'terms' || id === 'about' || id === 'contact') {
+    return;
+  }
+  try {
+    const raw = localStorage.getItem('crealo_recent_tools_v1');
+    const parsed: string[] = raw ? JSON.parse(raw) : [];
+    const next = [id, ...parsed.filter((x) => x !== id)].slice(0, 6);
+    localStorage.setItem('crealo_recent_tools_v1', JSON.stringify(next));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export default function App() {
   const [lang, setLang] = useState<Lang>(getInitialLang);
   const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme);
@@ -157,6 +171,7 @@ export default function App() {
   const navigate = (nextRoute: RouteId) => {
     setRoute(nextRoute);
     setMobileMenuOpen(false);
+    recordToolUsage(nextRoute);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -212,23 +227,49 @@ export default function App() {
     }
   };
 
+  const navButtonClass = (active: boolean) =>
+    `group w-full flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+      active
+        ? 'bg-gradient-to-r from-violet-600/15 to-indigo-500/10 text-violet-800 dark:text-violet-200 font-medium shadow-[inset_0_0_0_1px_rgba(139,92,246,0.25)]'
+        : 'text-slate-700 dark:text-slate-300 hover:bg-violet-500/8 hover:text-violet-800 dark:hover:text-violet-200'
+    }`;
+
+  const BrandMark = () => (
+    <button
+      type="button"
+      onClick={() => navigate('overview')}
+      className="flex items-center gap-2.5 cursor-pointer group"
+    >
+      <span className="relative inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-indigo-500 to-cyan-400 shadow-[0_4px_18px_-4px_rgba(124,58,237,0.7)] transition-transform group-hover:scale-105">
+        <Sparkles className="w-4 h-4 text-white" aria-hidden="true" />
+      </span>
+      <span className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+        Crea<span className="text-gradient-brand">lo</span>
+      </span>
+    </button>
+  );
+
   return (
-    <div className="min-h-screen flex bg-[#f7f7f5] dark:bg-[#0b0f14] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex bg-[#f6f6f9] dark:bg-[#0b0f1a] text-slate-900 dark:text-slate-100">
+      {/* Ambient background glow (decorative only) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      >
+        <div className="absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-violet-500/15 blur-[120px] animate-pulse-glow" />
+        <div className="absolute top-1/3 -right-24 h-80 w-80 rounded-full bg-cyan-400/10 blur-[110px]" />
+        <div className="absolute -bottom-32 left-10 h-80 w-80 rounded-full bg-indigo-500/10 blur-[110px]" />
+      </div>
+
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-[252px] shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161d] sticky top-0 h-screen">
-        <div className="h-14 px-5 border-b border-slate-200 dark:border-slate-800 flex items-center">
-          <button
-            type="button"
-            onClick={() => navigate('overview')}
-            className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {t.brand}
-          </button>
+      <aside className="hidden lg:flex lg:flex-col lg:w-[252px] shrink-0 border-r border-slate-200/80 dark:border-white/5 bg-white/80 dark:bg-[#0d1220]/90 backdrop-blur-sm sticky top-0 h-screen">
+        <div className="h-14 px-5 border-b border-slate-200/80 dark:border-white/5 flex items-center">
+          <BrandMark />
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-6">
           <div className="space-y-1">
-            <div className="px-3 pb-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="px-3 pb-1 text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               {t.nav.sectionTools}
             </div>
             {TOOL_NAV.map(({ id, Icon }) => {
@@ -238,21 +279,22 @@ export default function App() {
                   key={id}
                   type="button"
                   onClick={() => navigate(id)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                    active
-                      ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-medium'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
-                  }`}
+                  className={navButtonClass(active)}
                 >
-                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <Icon
+                    className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
+                      active ? 'text-violet-600 dark:text-violet-300' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
                   <span className="truncate">{t.nav.items[id]}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="space-y-1 pt-4 border-t border-slate-100 dark:border-slate-800">
-            <div className="px-3 pb-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+          <div className="space-y-1 pt-4 border-t border-slate-100 dark:border-white/5">
+            <div className="px-3 pb-1 text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               {t.nav.sectionSite}
             </div>
             {SITE_NAV.map(({ id, Icon }) => {
@@ -262,11 +304,7 @@ export default function App() {
                   key={id}
                   type="button"
                   onClick={() => navigate(id)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                    active
-                      ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-medium'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
-                  }`}
+                  className={navButtonClass(active)}
                 >
                   <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">{t.nav.items[id]}</span>
@@ -277,7 +315,7 @@ export default function App() {
         </nav>
 
         {route !== 'overview' && route !== 'deploy' && (
-          <div className="p-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="p-3 border-t border-slate-100 dark:border-white/5">
             <AdSlot
               placement="sidebar"
               lang={lang}
@@ -290,20 +328,20 @@ export default function App() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="fixed inset-0 z-50 lg:hidden animate-fade-in">
           <div
-            className="fixed inset-0 bg-slate-950/45"
+            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px]"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative w-72 max-w-[85vw] bg-white dark:bg-[#11161d] h-full border-r border-slate-200 dark:border-slate-800 flex flex-col">
-            <div className="h-14 px-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <span className="font-display text-lg font-bold">{t.brand}</span>
+          <aside className="relative w-72 max-w-[85vw] bg-white dark:bg-[#0d1220] h-full border-r border-slate-200/80 dark:border-white/5 flex flex-col shadow-2xl animate-scale-in">
+            <div className="h-14 px-5 border-b border-slate-200/80 dark:border-white/5 flex items-center justify-between">
+              <BrandMark />
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close menu"
-                className="p-2 rounded-lg text-slate-600 dark:text-slate-300 cursor-pointer"
+                className="p-2 rounded-lg text-slate-600 dark:text-slate-300 cursor-pointer hover:bg-slate-100 dark:hover:bg-white/5"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -316,10 +354,10 @@ export default function App() {
                     key={id}
                     type="button"
                     onClick={() => navigate(id)}
-                    className={`w-full flex items-center gap-3 px-3 py-3 text-sm rounded-lg cursor-pointer ${
+                    className={`w-full flex items-center gap-3 px-3 py-3 text-sm rounded-lg cursor-pointer transition-colors ${
                       active
-                        ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-medium'
-                        : 'text-slate-700 dark:text-slate-300'
+                        ? 'bg-gradient-to-r from-violet-600/15 to-indigo-500/10 text-violet-800 dark:text-violet-200 font-medium'
+                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -334,24 +372,20 @@ export default function App() {
 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Top Bar (Clean Single-Row) */}
-        <header className="sticky top-0 z-30 h-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#11161d]/95 backdrop-blur-xs flex items-center justify-between gap-4">
+        {/* Top Bar */}
+        <header className="sticky top-0 z-30 h-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200/80 dark:border-white/5 bg-white/85 dark:bg-[#0d1220]/90 backdrop-blur-md flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label={t.header.menuOpen}
-              className="lg:hidden p-2 -ml-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="lg:hidden p-2 -ml-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <button
-              type="button"
-              onClick={() => navigate('overview')}
-              className="lg:hidden font-display text-lg font-bold tracking-tight whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {t.brand}
-            </button>
+            <div className="lg:hidden">
+              <BrandMark />
+            </div>
             <span className="hidden lg:inline text-sm text-slate-500 dark:text-slate-400 truncate">
               {t.brand} / <strong className="font-medium text-slate-900 dark:text-slate-100">{t.nav.items[route]}</strong>
             </span>
@@ -359,7 +393,7 @@ export default function App() {
 
           <div className="flex items-center gap-2 shrink-0">
             {/* Language Switcher EN / FR */}
-            <div className="flex items-center p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+            <div className="flex items-center p-0.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
               {(['en', 'fr'] as Lang[]).map((code) => (
                 <button
                   key={code}
@@ -367,7 +401,7 @@ export default function App() {
                   onClick={() => setLang(code)}
                   className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     lang === code
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                      ? 'bg-white dark:bg-violet-600/30 text-violet-800 dark:text-violet-200 shadow-xs'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -380,7 +414,7 @@ export default function App() {
               type="button"
               onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
               aria-label={t.header.toggleTheme}
-              className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
               {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </button>
@@ -388,7 +422,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigate('deploy')}
-              className="hidden sm:inline-flex px-3.5 py-1.5 text-xs font-medium rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex px-3.5 py-1.5 text-xs font-medium rounded-lg btn-primary whitespace-nowrap shrink-0"
             >
               {t.header.deployCta}
             </button>
@@ -412,8 +446,8 @@ export default function App() {
           </div>
         )}
 
-        {/* Legal & Compliance Footer (Required for Google AdSense Approval) */}
-        <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11161d] mt-8">
+        {/* Legal & Compliance Footer */}
+        <footer className="border-t border-slate-200/80 dark:border-white/5 bg-white/70 dark:bg-[#0d1220]/80 mt-8">
           <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
             <div>
               <span className="font-semibold text-slate-800 dark:text-slate-200">{t.brand}</span>
@@ -437,19 +471,19 @@ export default function App() {
                 onClick={() => setConsentBannerOpen(true)}
                 className="hover:text-slate-900 dark:hover:text-white hover:underline cursor-pointer whitespace-nowrap"
               >
-                {lang === 'fr' ? 'Cookies' : 'Cookies'}
+                Cookies
               </button>
             </div>
           </div>
         </footer>
       </div>
 
-      {/* Slim GDPR / AdSense Cookie Bar (Only shown when live AdSense needs consent or toggled via footer) */}
+      {/* GDPR / AdSense Cookie Bar */}
       {consentBannerOpen && (
         <div
           role="dialog"
           aria-label={lang === 'fr' ? 'Préférences de confidentialité' : 'Privacy preferences'}
-          className="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#11161d]/95 backdrop-blur-xs px-4 py-3"
+          className="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-[#0d1220]/95 backdrop-blur-md px-4 py-3 animate-fade-up"
         >
           <div className="max-w-[1220px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -460,7 +494,7 @@ export default function App() {
                   setConsentBannerOpen(false);
                   navigate('privacy');
                 }}
-                className="text-blue-700 dark:text-blue-400 underline cursor-pointer"
+                className="text-violet-700 dark:text-violet-300 underline cursor-pointer"
               >
                 {t.consent.privacyLink}
               </button>
@@ -469,14 +503,14 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => handleConsent('denied')}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-white/15 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer whitespace-nowrap"
               >
                 {t.consent.decline}
               </button>
               <button
                 type="button"
                 onClick={() => handleConsent('granted')}
-                className="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-blue-700 hover:bg-blue-800 text-white cursor-pointer whitespace-nowrap"
+                className="px-3.5 py-1.5 text-xs font-medium rounded-lg btn-primary whitespace-nowrap"
               >
                 {t.consent.accept}
               </button>

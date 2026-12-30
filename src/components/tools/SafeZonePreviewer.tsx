@@ -89,7 +89,7 @@ export function SafeZonePreviewer({ lang }: SafeZonePreviewerProps) {
                 : 'Show overlays'}
           </button>
 
-          <label className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white cursor-pointer transition-colors">
+          <label className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-violet-700 hover:bg-violet-800 dark:bg-violet-600 dark:hover:bg-violet-500 text-white cursor-pointer transition-colors">
             <Upload className="w-3.5 h-3.5" aria-hidden="true" />
             {lang === 'fr' ? 'Importer une image' : 'Upload image'}
             <input type="file" accept="image/*" onChange={handleUpload} className="sr-only" />
