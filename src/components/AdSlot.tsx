@@ -35,10 +35,11 @@ export function AdSlot({ placement, lang, previewEnabled, consentGranted, classN
   const insRef = useRef<HTMLModElement | null>(null);
   const t = TRANSLATIONS[lang].common;
   const slotId = SLOT_MAP[placement];
-  const shouldRenderLive = isLiveAdSenseConfigured && Boolean(slotId) && consentGranted;
+  const shouldLoadAdSense = isLiveAdSenseConfigured && consentGranted;
+  const shouldRenderLive = shouldLoadAdSense && Boolean(slotId);
 
   useEffect(() => {
-    if (!shouldRenderLive) return;
+    if (!shouldLoadAdSense) return;
 
     if (!scriptInjected) {
       const script = document.createElement('script');
@@ -51,12 +52,16 @@ export function AdSlot({ placement, lang, previewEnabled, consentGranted, classN
       scriptInjected = true;
     }
 
-    try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch {
-      // AdSense script may still be blocked by ad blockers; ignore silently
+    // Auto ads need only the publisher ID. Manual ad units additionally need
+    // a slot ID and an <ins> element to initialize.
+    if (shouldRenderLive && insRef.current?.getAttribute('data-adsbygoogle-status') !== 'done') {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch {
+        // AdSense script may still be blocked by ad blockers; ignore silently
+      }
     }
-  }, [shouldRenderLive, slotId]);
+  }, [shouldLoadAdSense, shouldRenderLive, slotId]);
 
   if (!shouldRenderLive && !previewEnabled) {
     return null;
