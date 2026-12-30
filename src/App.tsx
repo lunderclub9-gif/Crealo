@@ -33,6 +33,12 @@ const THEME_KEY = 'crealo_theme_v1';
 const CONSENT_KEY = 'crealo_ad_consent_v1';
 const AD_PREVIEW_KEY = 'crealo_ad_preview_v1';
 
+declare global {
+  interface Window {
+    adsbygoogle?: (unknown[] & { pauseAdRequests?: number; requestNonPersonalizedAds?: number });
+  }
+}
+
 const TOOL_NAV: { id: RouteId; Icon: typeof LayoutGrid }[] = [
   { id: 'overview', Icon: LayoutGrid },
   { id: 'hooks', Icon: Sparkles },
@@ -104,6 +110,12 @@ export default function App() {
   const [consentBannerOpen, setConsentBannerOpen] = useState(
     () => liveAdSenseConfigured && consentState === 'unset'
   );
+
+  useEffect(() => {
+    // Keep AdSense requests paused until the visitor accepts the site's ad choice.
+    const queue = (window.adsbygoogle = window.adsbygoogle || []);
+    queue.pauseAdRequests = consentState === 'granted' ? 0 : 1;
+  }, [consentState]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
