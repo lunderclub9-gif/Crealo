@@ -156,7 +156,7 @@ export function ContentPlannerTool({ lang }: ContentPlannerToolProps) {
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
             {lang === 'fr' ? 'Enregistré dans ce navigateur · Disponible hors ligne sur cet appareil' : 'Saved in this browser · Available offline on this device'}
-          </p>      </p>
+          </p>
         </div>
 
         <button
