@@ -9,13 +9,20 @@ declare global {
 }
 
 const ADSENSE_CLIENT = (import.meta.env.VITE_ADSENSE_CLIENT_ID as string | undefined)?.trim() || '';
+
+function readSlotId(value: string | undefined): string {
+  const slotId = value?.trim() || '';
+  // Ad unit IDs are numeric. Ignore example values so they never reach AdSense.
+  return /^\d+$/.test(slotId) ? slotId : '';
+}
+
 const SLOT_MAP: Record<AdPlacement, string> = {
-  top: (import.meta.env.VITE_ADSENSE_SLOT_TOP as string | undefined)?.trim() || '',
-  infeed: (import.meta.env.VITE_ADSENSE_SLOT_INFEED as string | undefined)?.trim() || '',
-  sidebar: (import.meta.env.VITE_ADSENSE_SLOT_SIDEBAR as string | undefined)?.trim() || '',
+  top: readSlotId(import.meta.env.VITE_ADSENSE_SLOT_TOP as string | undefined),
+  infeed: readSlotId(import.meta.env.VITE_ADSENSE_SLOT_INFEED as string | undefined),
+  sidebar: readSlotId(import.meta.env.VITE_ADSENSE_SLOT_SIDEBAR as string | undefined),
   bottom:
-    (import.meta.env.VITE_ADSENSE_SLOT_BOTTOM as string | undefined)?.trim() ||
-    (import.meta.env.VITE_ADSENSE_SLOT_INFEED as string | undefined)?.trim() || '',
+    readSlotId(import.meta.env.VITE_ADSENSE_SLOT_BOTTOM as string | undefined) ||
+    readSlotId(import.meta.env.VITE_ADSENSE_SLOT_INFEED as string | undefined),
 };
 
 const isLiveAdSenseConfigured =
