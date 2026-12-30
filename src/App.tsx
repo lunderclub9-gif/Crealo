@@ -80,9 +80,9 @@ export default function App() {
   const [showAdPreviews, setShowAdPreviews] = useState<boolean>(() => {
     try {
       const stored = localStorage.getItem(AD_PREVIEW_KEY);
-      return stored === null ? true : stored === 'true';
+      return stored === 'true';
     } catch {
-      return true;
+      return false;
     }
   });
 
