@@ -1,0 +1,6 @@
+{
+  "name": "Crealo",
+  "description": "Free bilingual (English & French) toolkit for content creators: hooks, captions, hashtags, bio previewer, thumbnail safe zones, earnings calculators, content planner, and QR utilities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
