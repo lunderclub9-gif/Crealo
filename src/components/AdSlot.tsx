@@ -4,7 +4,7 @@ import { TRANSLATIONS } from '../i18n/translations';
 
 declare global {
   interface Window {
-    adsbygoogle?: unknown[];
+    adsbygoogle?: (unknown[] & { pauseAdRequests?: number; requestNonPersonalizedAds?: number });
   }
 }
 
@@ -28,7 +28,6 @@ const SLOT_MAP: Record<AdPlacement, string> = {
 const isLiveAdSenseConfigured =
   Boolean(ADSENSE_CLIENT) && !ADSENSE_CLIENT.includes('XXXX') && ADSENSE_CLIENT.startsWith('ca-pub-');
 
-let scriptInjected = false;
 
 interface AdSlotProps {
   placement: AdPlacement;
@@ -46,29 +45,16 @@ export function AdSlot({ placement, lang, previewEnabled, consentGranted, classN
   const shouldRenderLive = shouldLoadAdSense && Boolean(slotId);
 
   useEffect(() => {
-    if (!shouldLoadAdSense) return;
+    // The AdSense library is loaded once from index.html. Manual ad units are
+    // initialized here only after the visitor has accepted the site's ad choice.
+    if (!shouldRenderLive || insRef.current?.getAttribute('data-adsbygoogle-status') === 'done') return;
 
-    if (!scriptInjected) {
-      const script = document.createElement('script');
-      script.async = true;
-      script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(
-        ADSENSE_CLIENT
-      )}`;
-      script.crossOrigin = 'anonymous';
-      document.head.appendChild(script);
-      scriptInjected = true;
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch {
+      // AdSense script may still be blocked by ad blockers; ignore silently
     }
-
-    // Auto ads need only the publisher ID. Manual ad units additionally need
-    // a slot ID and an <ins> element to initialize.
-    if (shouldRenderLive && insRef.current?.getAttribute('data-adsbygoogle-status') !== 'done') {
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      } catch {
-        // AdSense script may still be blocked by ad blockers; ignore silently
-      }
-    }
-  }, [shouldLoadAdSense, shouldRenderLive, slotId]);
+  }, [shouldRenderLive, slotId]);
 
   if (!shouldRenderLive && !previewEnabled) {
     return null;
