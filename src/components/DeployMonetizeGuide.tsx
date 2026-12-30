@@ -229,8 +229,8 @@ export function DeployMonetizeGuide({
                 },
                 {
                   key: 'vc_deploy',
-                  en: 'Click Deploy, attach your custom domain (required for Google AdSense review), and verify /ads.txt loads cleanly.',
-                  fr: 'Cliquez sur Deploy, connectez votre nom de domaine personnalisé (requis pour AdSense) et vérifiez /ads.txt.',
+                  en: 'Click Deploy, use the public production URL you submitted to AdSense, and verify /ads.txt returns your exact publisher line.',
+                  fr: 'Cliquez sur Deploy, utilisez l’URL publique de production soumise à AdSense et vérifiez que /ads.txt affiche votre ligne éditeur exacte.',
                 },
               ].map((step) => (
                 <button
@@ -288,13 +288,13 @@ export function DeployMonetizeGuide({
               {[
                 {
                   key: 'ad_apply',
-                  en: 'Submit your custom domain on adsense.google.com (make sure About, Contact, Privacy Policy, and Terms pages stay visible).',
-                  fr: 'Soumettez votre domaine sur adsense.google.com (conservez les pages À propos, Contact, Confidentialité et Conditions).',
+                  en: 'Submit the public production URL you actually use on adsense.google.com (keep About, Contact, Privacy Policy, and Terms pages visible).',
+                  fr: 'Soumettez l’URL publique de production utilisée sur adsense.google.com (conservez les pages À propos, Contact, Confidentialité et Conditions).',
                 },
                 {
                   key: 'ad_txt',
-                  en: 'Replace pub-XXXXXXXXXXXXXXXX inside public/ads.txt with your real Publisher ID and redeploy on Vercel.',
-                  fr: 'Remplacez pub-XXXXXXXXXXXXXXXX dans public/ads.txt par votre identifiant éditeur réel puis redéployez.',
+                  en: 'Keep public/ads.txt aligned with your AdSense account. This project is configured for publisher ID pub-8512268661537248; redeploy after any change.',
+                  fr: 'Vérifiez que public/ads.txt correspond à votre compte AdSense. Ce projet utilise pub-8512268661537248 ; redéployez après toute modification.',
                 },
                 {
                   key: 'ad_consent',
