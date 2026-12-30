@@ -4,6 +4,7 @@ export type Platform = 'youtube' | 'tiktok' | 'instagram' | 'x' | 'linkedin';
 
 export type RouteId =
   | 'overview'
+  | 'ideas'
   | 'hooks'
   | 'hashtags'
   | 'bio'
@@ -65,6 +66,7 @@ export interface ContentIdea {
   category: string;
   platform: Platform;
   notes: string;
+  favorite: boolean;
   created_at: string;
 }
 

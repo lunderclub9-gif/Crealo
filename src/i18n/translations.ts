@@ -78,6 +78,7 @@ export const TRANSLATIONS: Record<
       sectionSite: 'Platform & Setup',
       items: {
         overview: 'Overview',
+        ideas: 'Idea Library',
         hooks: 'Hook & Caption',
         hashtags: 'Hashtag Vault',
         bio: 'Bio & Links',
@@ -127,13 +128,19 @@ export const TRANSLATIONS: Record<
         },
       ],
       metrics: [
-        { value: '7', label: 'Free browser tools' },
+        { value: '8', label: 'Free browser tools' },
         { value: '5', label: 'Major social platforms' },
         { value: 'EN / FR', label: 'Native bilingual UI' },
         { value: '$0', label: 'Required to start' },
       ],
     },
     toolCards: {
+      ideas: {
+        title: 'Content Idea Library',
+        desc: 'Capture, categorize, favorite, and search every content idea, then send the best ones straight to your calendar.',
+        meta: 'Ideation · Favorites',
+        platforms: ['youtube', 'tiktok', 'instagram', 'x', 'linkedin'],
+      },
       hooks: {
         title: 'Hook & Caption Studio',
         desc: 'Generate scroll-stopping opening lines, PAS/AIDA script outlines, captions, and CTAs tailored by niche and tone.',
@@ -219,6 +226,7 @@ export const TRANSLATIONS: Record<
       sectionSite: 'Plateforme & Guide',
       items: {
         overview: 'Accueil',
+        ideas: 'Banque d’Idées',
         hooks: 'Accroches & Légendes',
         hashtags: 'Banque de Hashtags',
         bio: 'Bio & Liens',
@@ -268,13 +276,19 @@ export const TRANSLATIONS: Record<
         },
       ],
       metrics: [
-        { value: '7', label: 'Outils 100 % gratuits' },
+        { value: '8', label: 'Outils 100 % gratuits' },
         { value: '5', label: 'Plateformes sociales' },
         { value: 'FR / EN', label: 'Interface bilingue' },
         { value: '0 €', label: 'Pour démarrer' },
       ],
     },
     toolCards: {
+      ideas: {
+        title: 'Banque d’Idées de Contenu',
+        desc: 'Capturez, catégorisez et retrouvez chaque idée de contenu, puis envoyez les meilleures vers votre calendrier.',
+        meta: 'Idéation · Favoris',
+        platforms: ['youtube', 'tiktok', 'instagram', 'x', 'linkedin'],
+      },
       hooks: {
         title: 'Studio Accroches & Légendes',
         desc: 'Générez des accroches percutantes, des structures de scripts (PAS/AIDA), des légendes et des appels à l’action adaptés.',

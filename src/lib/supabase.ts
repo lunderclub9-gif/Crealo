@@ -85,18 +85,11 @@ const DEFAULT_PLANS: ContentPlanItem[] = [
   },
 ];
 
+// Private creator content (plans, snippets, ideas) is stored locally in the
+// browser on purpose: the product has no accounts, so remote rows would be
+// readable by anyone. The Supabase tables behind these helpers are locked
+// down (no anon grants) and exist only for a future authenticated mode.
 export async function listContentPlans(): Promise<ContentPlanItem[]> {
-  const ownerId = getWorkspaceOwnerId();
-  if (supabase) {
-    const { data, error } = await supabase
-      .from('content_plans')
-      .select('*')
-      .eq('owner_id', ownerId)
-      .order('scheduled_date', { ascending: true });
-    if (!error && Array.isArray(data)) {
-      return data as ContentPlanItem[];
-    }
-  }
   const items = readLocal<ContentPlanItem[]>(PLANS_KEY, DEFAULT_PLANS);
   return [...items].sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date));
 }
@@ -104,25 +97,12 @@ export async function listContentPlans(): Promise<ContentPlanItem[]> {
 export async function createContentPlan(
   input: Omit<ContentPlanItem, 'id' | 'owner_id' | 'created_at'>
 ): Promise<ContentPlanItem> {
-  const ownerId = getWorkspaceOwnerId();
   const localItem: ContentPlanItem = {
     ...input,
     id: crypto.randomUUID(),
-    owner_id: ownerId,
+    owner_id: getWorkspaceOwnerId(),
     created_at: new Date().toISOString(),
   };
-
-  if (supabase) {
-    const { data, error } = await supabase
-      .from('content_plans')
-      .insert([{ ...input, owner_id: ownerId }])
-      .select()
-      .single();
-    if (!error && data) {
-      return data as ContentPlanItem;
-    }
-  }
-
   const current = readLocal<ContentPlanItem[]>(PLANS_KEY, DEFAULT_PLANS);
   writeLocal(PLANS_KEY, [...current, localItem]);
   return localItem;
@@ -132,10 +112,6 @@ export async function updateContentPlan(
   id: string,
   patch: Partial<Pick<ContentPlanItem, 'title' | 'status' | 'scheduled_date' | 'notes' | 'platform' | 'format'>>
 ): Promise<void> {
-  if (supabase) {
-    const { error } = await supabase.from('content_plans').update(patch).eq('id', id);
-    if (!error) return;
-  }
   const current = readLocal<ContentPlanItem[]>(PLANS_KEY, DEFAULT_PLANS);
   writeLocal(
     PLANS_KEY,
@@ -144,10 +120,6 @@ export async function updateContentPlan(
 }
 
 export async function deleteContentPlan(id: string): Promise<void> {
-  if (supabase) {
-    const { error } = await supabase.from('content_plans').delete().eq('id', id);
-    if (!error) return;
-  }
   const current = readLocal<ContentPlanItem[]>(PLANS_KEY, DEFAULT_PLANS);
   writeLocal(
     PLANS_KEY,
@@ -156,19 +128,6 @@ export async function deleteContentPlan(id: string): Promise<void> {
 }
 
 export async function listSavedSnippets(kind?: SavedSnippet['kind']): Promise<SavedSnippet[]> {
-  const ownerId = getWorkspaceOwnerId();
-  if (supabase) {
-    let query = supabase
-      .from('saved_snippets')
-      .select('*')
-      .eq('owner_id', ownerId)
-      .order('created_at', { ascending: false });
-    if (kind) query = query.eq('kind', kind);
-    const { data, error } = await query;
-    if (!error && Array.isArray(data)) {
-      return data as SavedSnippet[];
-    }
-  }
   const all = readLocal<SavedSnippet[]>(SNIPPETS_KEY, []);
   return kind ? all.filter((s) => s.kind === kind) : all;
 }
@@ -176,35 +135,18 @@ export async function listSavedSnippets(kind?: SavedSnippet['kind']): Promise<Sa
 export async function saveSnippet(
   input: Omit<SavedSnippet, 'id' | 'owner_id' | 'created_at'>
 ): Promise<SavedSnippet> {
-  const ownerId = getWorkspaceOwnerId();
   const localItem: SavedSnippet = {
     ...input,
     id: crypto.randomUUID(),
-    owner_id: ownerId,
+    owner_id: getWorkspaceOwnerId(),
     created_at: new Date().toISOString(),
   };
-
-  if (supabase) {
-    const { data, error } = await supabase
-      .from('saved_snippets')
-      .insert([{ ...input, owner_id: ownerId }])
-      .select()
-      .single();
-    if (!error && data) {
-      return data as SavedSnippet;
-    }
-  }
-
   const current = readLocal<SavedSnippet[]>(SNIPPETS_KEY, []);
   writeLocal(SNIPPETS_KEY, [localItem, ...current].slice(0, 80));
   return localItem;
 }
 
 export async function deleteSnippet(id: string): Promise<void> {
-  if (supabase) {
-    const { error } = await supabase.from('saved_snippets').delete().eq('id', id);
-    if (!error) return;
-  }
   const current = readLocal<SavedSnippet[]>(SNIPPETS_KEY, []);
   writeLocal(
     SNIPPETS_KEY,
@@ -213,52 +155,35 @@ export async function deleteSnippet(id: string): Promise<void> {
 }
 
 export async function listContentIdeas(): Promise<ContentIdea[]> {
-  const ownerId = getWorkspaceOwnerId();
-  if (supabase) {
-    const { data, error } = await supabase
-      .from('content_ideas')
-      .select('*')
-      .eq('owner_id', ownerId)
-      .order('created_at', { ascending: false });
-    if (!error && Array.isArray(data)) {
-      return data as ContentIdea[];
-    }
-  }
   return readLocal<ContentIdea[]>(IDEAS_KEY, []);
 }
 
 export async function createContentIdea(
   input: Omit<ContentIdea, 'id' | 'owner_id' | 'created_at'>
 ): Promise<ContentIdea> {
-  const ownerId = getWorkspaceOwnerId();
   const localItem: ContentIdea = {
     ...input,
     id: crypto.randomUUID(),
-    owner_id: ownerId,
+    owner_id: getWorkspaceOwnerId(),
     created_at: new Date().toISOString(),
   };
-
-  if (supabase) {
-    const { data, error } = await supabase
-      .from('content_ideas')
-      .insert([{ ...input, owner_id: ownerId }])
-      .select()
-      .single();
-    if (!error && data) {
-      return data as ContentIdea;
-    }
-  }
-
   const current = readLocal<ContentIdea[]>(IDEAS_KEY, []);
   writeLocal(IDEAS_KEY, [localItem, ...current]);
   return localItem;
 }
 
+export async function updateContentIdea(
+  id: string,
+  patch: Partial<Pick<ContentIdea, 'title' | 'category' | 'platform' | 'notes' | 'favorite'>>
+): Promise<void> {
+  const current = readLocal<ContentIdea[]>(IDEAS_KEY, []);
+  writeLocal(
+    IDEAS_KEY,
+    current.map((item) => (item.id === id ? { ...item, ...patch } : item))
+  );
+}
+
 export async function deleteContentIdea(id: string): Promise<void> {
-  if (supabase) {
-    const { error } = await supabase.from('content_ideas').delete().eq('id', id);
-    if (!error) return;
-  }
   const current = readLocal<ContentIdea[]>(IDEAS_KEY, []);
   writeLocal(IDEAS_KEY, current.filter((item) => item.id !== id));
 }

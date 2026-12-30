@@ -4,6 +4,7 @@ import {
   CalendarDays,
   Hash,
   LayoutGrid,
+  Lightbulb,
   Menu,
   Moon,
   QrCode,
@@ -18,6 +19,7 @@ import type { Lang, RouteId } from './types';
 import { TRANSLATIONS } from './i18n/translations';
 import { AdSlot } from './components/AdSlot';
 import { Overview } from './components/Overview';
+import { IdeaLibraryTool } from './components/tools/IdeaLibraryTool';
 import { HookCaptionTool } from './components/tools/HookCaptionTool';
 import { HashtagTool } from './components/tools/HashtagTool';
 import { BioStudioTool } from './components/tools/BioStudioTool';
@@ -41,6 +43,7 @@ declare global {
 
 const TOOL_NAV: { id: RouteId; Icon: typeof LayoutGrid }[] = [
   { id: 'overview', Icon: LayoutGrid },
+  { id: 'ideas', Icon: Lightbulb },
   { id: 'hooks', Icon: Sparkles },
   { id: 'hashtags', Icon: Hash },
   { id: 'bio', Icon: UserSquare2 },
@@ -188,6 +191,8 @@ export default function App() {
             consentGranted={consentState === 'granted'}
           />
         );
+      case 'ideas':
+        return <IdeaLibraryTool lang={lang} onNavigate={navigate} />;
       case 'hooks':
         return <HookCaptionTool lang={lang} />;
       case 'hashtags':
