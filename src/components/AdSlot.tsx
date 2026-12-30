@@ -13,7 +13,9 @@ const SLOT_MAP: Record<AdPlacement, string> = {
   top: (import.meta.env.VITE_ADSENSE_SLOT_TOP as string | undefined)?.trim() || '',
   infeed: (import.meta.env.VITE_ADSENSE_SLOT_INFEED as string | undefined)?.trim() || '',
   sidebar: (import.meta.env.VITE_ADSENSE_SLOT_SIDEBAR as string | undefined)?.trim() || '',
-  bottom: (import.meta.env.VITE_ADSENSE_SLOT_INFEED as string | undefined)?.trim() || '',
+  bottom:
+    (import.meta.env.VITE_ADSENSE_SLOT_BOTTOM as string | undefined)?.trim() ||
+    (import.meta.env.VITE_ADSENSE_SLOT_INFEED as string | undefined)?.trim() || '',
 };
 
 const isLiveAdSenseConfigured =
