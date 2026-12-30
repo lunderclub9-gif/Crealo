@@ -3,6 +3,12 @@
 -- The browser's public Supabase key must not access private creator-content tables.
 -- Supabase Data API access is controlled by BOTH GRANTs and RLS.
 
+-- New public-schema tables and sequences are not automatically exposed to browser roles.
+alter default privileges for role postgres in schema public
+  revoke all on tables from anon, authenticated, service_role;
+alter default privileges for role postgres in schema public
+  revoke all on sequences from anon, authenticated, service_role;
+
 create extension if not exists "pgcrypto";
 
 create table if not exists public.content_plans (
@@ -75,31 +81,27 @@ alter table public.bio_profiles enable row level security;
 alter table public.content_ideas enable row level security;
 alter table public.contact_messages enable row level security;
 
--- Remove old permissive policies from previous public-workspace versions.
-drop policy if exists "Public workspace read plans" on public.content_plans;
-drop policy if exists "Public workspace insert plans" on public.content_plans;
-drop policy if exists "Public workspace update plans" on public.content_plans;
-drop policy if exists "Public workspace delete plans" on public.content_plans;
-drop policy if exists "Plans select" on public.content_plans;
-drop policy if exists "Plans insert" on public.content_plans;
-drop policy if exists "Plans update" on public.content_plans;
-drop policy if exists "Plans delete" on public.content_plans;
-
-drop policy if exists "Public workspace read snippets" on public.saved_snippets;
-drop policy if exists "Public workspace insert snippets" on public.saved_snippets;
-drop policy if exists "Public workspace delete snippets" on public.saved_snippets;
-drop policy if exists "Snippets select" on public.saved_snippets;
-drop policy if exists "Snippets insert" on public.saved_snippets;
-drop policy if exists "Snippets delete" on public.saved_snippets;
-
-drop policy if exists "Public read bio profiles" on public.bio_profiles;
-drop policy if exists "Public upsert bio profiles" on public.bio_profiles;
-drop policy if exists "Public update bio profiles" on public.bio_profiles;
-drop policy if exists "Bio select" on public.bio_profiles;
-drop policy if exists "Bio insert" on public.bio_profiles;
-drop policy if exists "Bio update" on public.bio_profiles;
-
-drop policy if exists "Anyone can submit contact message" on public.contact_messages;
+-- Remove every old policy from these tables, including policies added by earlier iterations.
+-- Private tables intentionally have no policies for browser roles.
+do $$
+declare
+  policy_row record;
+begin
+  for policy_row in
+    select schemaname, tablename, policyname
+    from pg_policies
+    where schemaname = 'public'
+      and tablename in ('content_plans', 'saved_snippets', 'bio_profiles', 'content_ideas', 'contact_messages')
+  loop
+    execute format(
+      'drop policy if exists %I on %I.%I',
+      policy_row.policyname,
+      policy_row.schemaname,
+      policy_row.tablename
+    );
+  end loop;
+end
+$$;
 
 -- No browser role may access private creator data. Keep RLS enabled as defense in depth.
 revoke all on table public.content_plans from public, anon, authenticated;
