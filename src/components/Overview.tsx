@@ -5,6 +5,7 @@ import {
   CalendarDays,
   Hash,
   History,
+  Lightbulb,
   QrCode,
   Scan,
   Search,
@@ -24,9 +25,10 @@ interface OverviewProps {
 }
 
 const TOOL_ORDER: {
-  id: Exclude<RouteId, 'overview' | 'deploy' | 'privacy' | 'terms' | 'about' | 'contact'>;
+  id: Exclude<RouteId, 'overview' | 'privacy' | 'terms' | 'about' | 'contact'>;
   Icon: typeof Sparkles;
 }[] = [
+  { id: 'ideas', Icon: Lightbulb },
   { id: 'hooks', Icon: Sparkles },
   { id: 'hashtags', Icon: Hash },
   { id: 'bio', Icon: UserSquare2 },
@@ -104,13 +106,6 @@ export function Overview({ lang, onNavigate, showAdPreviews, consentGranted }: O
             >
               <span>{t.overview.primaryCta}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('deploy')}
-              className="btn-ghost whitespace-nowrap shrink-0"
-            >
-              {t.overview.secondaryCta}
             </button>
           </div>
         </div>
@@ -293,33 +288,6 @@ export function Overview({ lang, onNavigate, showAdPreviews, consentGranted }: O
         consentGranted={consentGranted}
       />
 
-      {/* Setup Workflow Strip */}
-      <section className="surface-card p-6 sm:p-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
-            {t.overview.workflowTitle}
-          </h2>
-          <button
-            type="button"
-            onClick={() => onNavigate('deploy')}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-violet-700 dark:text-violet-300 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {t.overview.secondaryCta}
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2 border-t border-slate-100 dark:border-white/5">
-          {t.overview.workflowSteps.map((step) => (
-            <div key={step.title} className="space-y-2 pt-4">
-              <h3 className="text-base font-semibold text-gradient-brand">{step.title}</h3>
-              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                {step.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

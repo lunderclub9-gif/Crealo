@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CopyPlus, Database, Download, Plus, Search, Trash2 } from 'lucide-react';
+import { CopyPlus, Download, Plus, Search, Trash2 } from 'lucide-react';
 import type { ContentPlanItem, ContentStatus, Lang, Platform } from '../../types';
 import { PLATFORM_LABELS } from '../../lib/constants';
 import {
   createContentPlan,
   deleteContentPlan,
-  isSupabaseConfigured,
   listContentPlans,
   updateContentPlan,
 } from '../../lib/supabase';
@@ -36,10 +35,39 @@ export function ContentPlannerTool({ lang }: ContentPlannerToolProps) {
   const [notes, setNotes] = useState('');
 
   useEffect(() => {
-    listContentPlans().then((rows) => {
-      setItems(rows);
-      setLoading(false);
-    });
+    let active = true;
+    listContentPlans()
+      .then((rows) => {
+        if (active) setItems(rows);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    try {
+      const rawSeed = sessionStorage.getItem('crealo_planner_seed_v1');
+      if (rawSeed) {
+        const seed = JSON.parse(rawSeed) as { title?: unknown; platform?: unknown; notes?: unknown };
+        if (typeof seed.title === 'string') setTitle(seed.title.slice(0, 200));
+        if (typeof seed.platform === 'string' && Object.prototype.hasOwnProperty.call(PLATFORM_LABELS, seed.platform)) {
+          setPlatform(seed.platform as Platform);
+        }
+        if (typeof seed.notes === 'string') setNotes(seed.notes);
+        sessionStorage.removeItem('crealo_planner_seed_v1');
+      } else {
+        const legacyTitle = sessionStorage.getItem('crealo_planner_seed_title');
+        if (legacyTitle) {
+          setTitle(legacyTitle.slice(0, 200));
+          sessionStorage.removeItem('crealo_planner_seed_title');
+        }
+      }
+    } catch {
+      // The planner remains usable if session storage is unavailable.
+    }
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const filteredItems = useMemo(() => {
@@ -127,17 +155,8 @@ export function ContentPlannerTool({ lang }: ContentPlannerToolProps) {
             {lang === 'fr' ? 'Calendrier Éditorial' : 'Content Calendar & Pipeline'}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            <span className="inline-flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5" aria-hidden="true" />
-              {isSupabaseConfigured
-                ? lang === 'fr'
-                  ? 'Synchronisé avec Supabase PostgreSQL'
-                  : 'Synced with Supabase PostgreSQL'
-                : lang === 'fr'
-                  ? 'Mode local navigateur · Connectez Supabase pour synchroniser en ligne'
-                  : 'Local browser storage · Connect Supabase to sync across devices'}
-            </span>
-          </p>
+            {lang === 'fr' ? 'Enregistré dans ce navigateur · Disponible hors ligne sur cet appareil' : 'Saved in this browser · Available offline on this device'}
+          </p>      </p>
         </div>
 
         <button
