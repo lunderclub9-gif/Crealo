@@ -5,6 +5,7 @@ import { PLATFORM_LABELS } from '../../lib/constants';
 import {
   createContentPlan,
   deleteContentPlan,
+  isSupabaseConfigured,
   listContentPlans,
   updateContentPlan,
 } from '../../lib/supabase';
@@ -39,15 +40,6 @@ export function ContentPlannerTool({ lang }: ContentPlannerToolProps) {
       setItems(rows);
       setLoading(false);
     });
-    try {
-      const seed = sessionStorage.getItem('crealo_planner_seed_title');
-      if (seed) {
-        setTitle(seed);
-        sessionStorage.removeItem('crealo_planner_seed_title');
-      }
-    } catch {
-      // Ignore storage errors; form simply starts empty
-    }
   }, []);
 
   const filteredItems = useMemo(() => {

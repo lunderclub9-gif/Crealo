@@ -6,9 +6,11 @@ export const TRANSLATIONS: Record<
     brand: string;
     nav: {
       sectionTools: string;
+      sectionSite: string;
       items: Record<RouteId, string>;
     };
     header: {
+      deployCta: string;
       toggleTheme: string;
       menuOpen: string;
     };
@@ -17,6 +19,7 @@ export const TRANSLATIONS: Record<
       heroTitle: string;
       heroSubtitle: string;
       primaryCta: string;
+      secondaryCta: string;
       searchPlaceholder: string;
       filterAll: string;
       toolsHeading: string;
@@ -24,10 +27,12 @@ export const TRANSLATIONS: Record<
       openTool: string;
       emptySearch: string;
       resetFilters: string;
+      workflowTitle: string;
+      workflowSteps: { title: string; desc: string }[];
       metrics: { value: string; label: string }[];
     };
     toolCards: Record<
-      Exclude<RouteId, 'overview' | 'privacy' | 'terms' | 'about' | 'contact'>,
+      Exclude<RouteId, 'overview' | 'deploy' | 'privacy' | 'terms' | 'about' | 'contact'>,
       { title: string; desc: string; meta: string; platforms: ('youtube' | 'tiktok' | 'instagram' | 'x' | 'linkedin')[] }
     >;
     common: {
@@ -62,6 +67,7 @@ export const TRANSLATIONS: Record<
       terms: string;
       about: string;
       contact: string;
+      deploy: string;
     };
   }
 > = {
@@ -69,9 +75,9 @@ export const TRANSLATIONS: Record<
     brand: 'Crealo',
     nav: {
       sectionTools: 'Creator Tools',
+      sectionSite: 'Platform & Setup',
       items: {
         overview: 'Overview',
-        ideas: 'Idea Library',
         hooks: 'Hook & Caption',
         hashtags: 'Hashtag Vault',
         bio: 'Bio & Links',
@@ -79,6 +85,7 @@ export const TRANSLATIONS: Record<
         calculators: 'Calculators',
         planner: 'Content Planner',
         utilities: 'QR & Utilities',
+        deploy: 'Deploy & AdSense',
         privacy: 'Privacy Policy',
         terms: 'Terms of Use',
         about: 'About',
@@ -86,6 +93,7 @@ export const TRANSLATIONS: Record<
       },
     },
     header: {
+      deployCta: 'Setup Guide',
       toggleTheme: 'Switch color theme',
       menuOpen: 'Open navigation menu',
     },
@@ -95,6 +103,7 @@ export const TRANSLATIONS: Record<
       heroSubtitle:
         'Write sharper hooks, test thumbnail safe zones, build hashtag mixes, estimate sponsorship rates, and plan your calendar with zero sign-up walls.',
       primaryCta: 'Open Hook Studio',
+      secondaryCta: 'Deploy & Monetize Guide',
       searchPlaceholder: 'Search tools (e.g. thumbnail, hashtags, RPM, QR)...',
       filterAll: 'All Platforms',
       toolsHeading: 'Tool Directory',
@@ -102,20 +111,29 @@ export const TRANSLATIONS: Record<
       openTool: 'Open tool',
       emptySearch: 'No tools match your current filter.',
       resetFilters: 'Reset filters',
+      workflowTitle: 'How to launch this platform yourself',
+      workflowSteps: [
+        {
+          title: '01. Connect Supabase',
+          desc: 'Paste the included SQL schema into a free Supabase project to persist content calendars, saved hooks, and contact forms.',
+        },
+        {
+          title: '02. Deploy on Vercel',
+          desc: 'Push to GitHub, import into Vercel, add your two Supabase keys, and publish globally with automatic HTTPS.',
+        },
+        {
+          title: '03. Monetize with AdSense',
+          desc: 'Update public/ads.txt, set your VITE_ADSENSE_CLIENT_ID key, and earn from policy-compliant display placements.',
+        },
+      ],
       metrics: [
-        { value: '8', label: 'Free browser tools' },
+        { value: '7', label: 'Free browser tools' },
         { value: '5', label: 'Major social platforms' },
         { value: 'EN / FR', label: 'Native bilingual UI' },
         { value: '$0', label: 'Required to start' },
       ],
     },
     toolCards: {
-      ideas: {
-        title: 'Content Idea Library',
-        desc: 'Capture, categorize, favorite, and search every content idea, then send the best ones straight to your calendar.',
-        meta: 'Ideation · Favorites',
-        platforms: ['youtube', 'tiktok', 'instagram', 'x', 'linkedin'],
-      },
       hooks: {
         title: 'Hook & Caption Studio',
         desc: 'Generate scroll-stopping opening lines, PAS/AIDA script outlines, captions, and CTAs tailored by niche and tone.',
@@ -191,15 +209,16 @@ export const TRANSLATIONS: Record<
       terms: 'Terms of Use',
       about: 'About',
       contact: 'Contact',
+      deploy: 'Deploy & AdSense',
     },
   },
   fr: {
     brand: 'Crealo',
     nav: {
       sectionTools: 'Outils Créateurs',
+      sectionSite: 'Plateforme & Guide',
       items: {
         overview: 'Accueil',
-        ideas: 'Banque d’Idées',
         hooks: 'Accroches & Légendes',
         hashtags: 'Banque de Hashtags',
         bio: 'Bio & Liens',
@@ -207,6 +226,7 @@ export const TRANSLATIONS: Record<
         calculators: 'Calculateurs',
         planner: 'Calendrier',
         utilities: 'QR & Utilitaires',
+        deploy: 'Déployer & AdSense',
         privacy: 'Confidentialité',
         terms: 'Conditions',
         about: 'À propos',
@@ -214,6 +234,7 @@ export const TRANSLATIONS: Record<
       },
     },
     header: {
+      deployCta: 'Guide Config',
       toggleTheme: 'Changer de thème',
       menuOpen: 'Ouvrir le menu',
     },
@@ -223,6 +244,7 @@ export const TRANSLATIONS: Record<
       heroSubtitle:
         'Rédigez des accroches efficaces, vérifiez vos zones sûres, mixez vos hashtags, estimez vos revenus et planifiez vos publications sans inscription.',
       primaryCta: 'Ouvrir le Studio Accroches',
+      secondaryCta: 'Guide Déploiement & Pub',
       searchPlaceholder: 'Rechercher un outil (miniature, hashtags, RPM, QR)...',
       filterAll: 'Toutes plateformes',
       toolsHeading: 'Répertoire des outils',
@@ -230,20 +252,29 @@ export const TRANSLATIONS: Record<
       openTool: 'Ouvrir',
       emptySearch: 'Aucun outil ne correspond à ce filtre.',
       resetFilters: 'Réinitialiser',
+      workflowTitle: 'Comment lancer ce site vous-même',
+      workflowSteps: [
+        {
+          title: '01. Connecter Supabase',
+          desc: 'Collez le schéma SQL fourni dans un projet Supabase gratuit pour sauvegarder calendriers, favoris et messages.',
+        },
+        {
+          title: '02. Déployer sur Vercel',
+          desc: 'Poussez sur GitHub, importez sur Vercel, ajoutez vos deux clés Supabase et publiez avec HTTPS automatique.',
+        },
+        {
+          title: '03. Monétiser avec AdSense',
+          desc: 'Mettez à jour public/ads.txt, renseignez VITE_ADSENSE_CLIENT_ID et activez des emplacements conformes.',
+        },
+      ],
       metrics: [
-        { value: '8', label: 'Outils 100 % gratuits' },
+        { value: '7', label: 'Outils 100 % gratuits' },
         { value: '5', label: 'Plateformes sociales' },
         { value: 'FR / EN', label: 'Interface bilingue' },
         { value: '0 €', label: 'Pour démarrer' },
       ],
     },
     toolCards: {
-      ideas: {
-        title: 'Banque d’Idées de Contenu',
-        desc: 'Capturez, catégorisez et retrouvez chaque idée de contenu, puis envoyez les meilleures vers votre calendrier.',
-        meta: 'Idéation · Favoris',
-        platforms: ['youtube', 'tiktok', 'instagram', 'x', 'linkedin'],
-      },
       hooks: {
         title: 'Studio Accroches & Légendes',
         desc: 'Générez des accroches percutantes, des structures de scripts (PAS/AIDA), des légendes et des appels à l’action adaptés.',
@@ -319,6 +350,7 @@ export const TRANSLATIONS: Record<
       terms: 'Conditions',
       about: 'À propos',
       contact: 'Contact',
+      deploy: 'Déployer & AdSense',
     },
   },
 };

@@ -4,11 +4,11 @@ import {
   CalendarDays,
   Hash,
   LayoutGrid,
-  Lightbulb,
   Menu,
   Moon,
   QrCode,
   Scan,
+  Settings2,
   Sparkles,
   Sun,
   UserSquare2,
@@ -18,7 +18,6 @@ import type { Lang, RouteId } from './types';
 import { TRANSLATIONS } from './i18n/translations';
 import { AdSlot } from './components/AdSlot';
 import { Overview } from './components/Overview';
-import { IdeaLibraryTool } from './components/tools/IdeaLibraryTool';
 import { HookCaptionTool } from './components/tools/HookCaptionTool';
 import { HashtagTool } from './components/tools/HashtagTool';
 import { BioStudioTool } from './components/tools/BioStudioTool';
@@ -26,6 +25,7 @@ import { SafeZonePreviewer } from './components/tools/SafeZonePreviewer';
 import { CalculatorsTool } from './components/tools/CalculatorsTool';
 import { ContentPlannerTool } from './components/tools/ContentPlannerTool';
 import { UtilitiesTool } from './components/tools/UtilitiesTool';
+import { DeployMonetizeGuide } from './components/DeployMonetizeGuide';
 import { LegalPages } from './components/LegalPages';
 
 const LANG_KEY = 'crealo_lang_v1';
@@ -41,7 +41,6 @@ declare global {
 
 const TOOL_NAV: { id: RouteId; Icon: typeof LayoutGrid }[] = [
   { id: 'overview', Icon: LayoutGrid },
-  { id: 'ideas', Icon: Lightbulb },
   { id: 'hooks', Icon: Sparkles },
   { id: 'hashtags', Icon: Hash },
   { id: 'bio', Icon: UserSquare2 },
@@ -49,6 +48,10 @@ const TOOL_NAV: { id: RouteId; Icon: typeof LayoutGrid }[] = [
   { id: 'calculators', Icon: Calculator },
   { id: 'planner', Icon: CalendarDays },
   { id: 'utilities', Icon: QrCode },
+];
+
+const SITE_NAV: { id: RouteId; Icon: typeof Settings2 }[] = [
+  { id: 'deploy', Icon: Settings2 },
 ];
 
 function getInitialLang(): Lang {
@@ -75,7 +78,7 @@ function getInitialTheme(): 'light' | 'dark' {
 }
 
 export function recordToolUsage(id: RouteId): void {
-  if (id === 'overview' || id === 'privacy' || id === 'terms' || id === 'about' || id === 'contact') {
+  if (id === 'overview' || id === 'deploy' || id === 'privacy' || id === 'terms' || id === 'about' || id === 'contact') {
     return;
   }
   try {
@@ -146,6 +149,15 @@ export default function App() {
     }
   }, [lang]);
 
+  const handleToggleAdPreviews = (val: boolean) => {
+    setShowAdPreviews(val);
+    try {
+      localStorage.setItem(AD_PREVIEW_KEY, String(val));
+    } catch {
+      // Ignore
+    }
+  };
+
   const handleConsent = (choice: 'granted' | 'denied') => {
     setConsentState(choice);
     setConsentBannerOpen(false);
@@ -176,8 +188,6 @@ export default function App() {
             consentGranted={consentState === 'granted'}
           />
         );
-      case 'ideas':
-        return <IdeaLibraryTool lang={lang} onNavigate={navigate} />;
       case 'hooks':
         return <HookCaptionTool lang={lang} />;
       case 'hashtags':
@@ -192,6 +202,14 @@ export default function App() {
         return <ContentPlannerTool lang={lang} />;
       case 'utilities':
         return <UtilitiesTool lang={lang} />;
+      case 'deploy':
+        return (
+          <DeployMonetizeGuide
+            lang={lang}
+            showAdPreviews={showAdPreviews}
+            onToggleAdPreviews={handleToggleAdPreviews}
+          />
+        );
       case 'privacy':
       case 'terms':
       case 'about':
@@ -275,9 +293,28 @@ export default function App() {
             })}
           </div>
 
+          <div className="space-y-1 pt-4 border-t border-slate-100 dark:border-white/5">
+            <div className="px-3 pb-1 text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              {t.nav.sectionSite}
+            </div>
+            {SITE_NAV.map(({ id, Icon }) => {
+              const active = route === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => navigate(id)}
+                  className={navButtonClass(active)}
+                >
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{t.nav.items[id]}</span>
+                </button>
+              );
+            })}
+          </div>
         </nav>
 
-        {route !== 'overview' && (
+        {route !== 'overview' && route !== 'deploy' && (
           <div className="p-3 border-t border-slate-100 dark:border-white/5">
             <AdSlot
               placement="sidebar"
@@ -310,7 +347,7 @@ export default function App() {
               </button>
             </div>
             <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-              {TOOL_NAV.map(({ id, Icon }) => {
+              {[...TOOL_NAV, ...SITE_NAV].map(({ id, Icon }) => {
                 const active = route === id;
                 return (
                   <button
@@ -382,6 +419,13 @@ export default function App() {
               {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </button>
 
+            <button
+              type="button"
+              onClick={() => navigate('deploy')}
+              className="hidden sm:inline-flex px-3.5 py-1.5 text-xs font-medium rounded-lg btn-primary whitespace-nowrap shrink-0"
+            >
+              {t.header.deployCta}
+            </button>
           </div>
         </header>
 
@@ -391,7 +435,7 @@ export default function App() {
         </main>
 
         {/* Bottom AdSlot on Tool Views */}
-        {route !== 'overview' && (
+        {route !== 'overview' && route !== 'deploy' && (
           <div className="w-full max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 pb-6">
             <AdSlot
               placement="bottom"
@@ -412,7 +456,7 @@ export default function App() {
             </div>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              {(['about', 'contact', 'privacy', 'terms'] as RouteId[]).map((id) => (
+              {(['about', 'contact', 'privacy', 'terms', 'deploy'] as RouteId[]).map((id) => (
                 <button
                   key={id}
                   type="button"
